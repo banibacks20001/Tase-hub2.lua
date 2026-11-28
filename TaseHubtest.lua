@@ -382,8 +382,8 @@ for x = -1,1,2 do
 for y = -1,1,2 do
 for z = -1,1,2 do
 local offset = Vector3.new(
-size.Xx/2,
-size.Yy/2,
+size.X*x/2,
+size.Y*y/2,
 size.Z*z/2
 )
 
