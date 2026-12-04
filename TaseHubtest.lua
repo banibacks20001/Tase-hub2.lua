@@ -590,9 +590,6 @@ Title = "Movement"
 local VisualTab = Window:Tab({
 Title = "Visuals"
 })
-local HitboxesTab = Window:Tab({
-    Title = "Hitboxes"
-})
 
 CombatTab:Toggle({
 Title = "Aimbot",
