@@ -723,6 +723,90 @@ Players.PlayerRemoving:Connect(function(player)
     end
 end)
 
+-- TASE HUB | WATERMARK
+
+local GuiService = game:GetService("GuiService")
+
+local HUDTab = Window:Tab({
+    Title = "HUD"
+})
+
+local WatermarkGui = Instance.new("ScreenGui")
+WatermarkGui.Name = "TaseHubWatermark"
+WatermarkGui.ResetOnSpawn = false
+WatermarkGui.IgnoreGuiInset = true
+WatermarkGui.DisplayOrder = 20
+WatermarkGui.Parent = LocalPlayer.PlayerGui
+
+local Watermark = Instance.new("Frame")
+Watermark.Size = UDim2.fromOffset(420, 34)
+Watermark.Position = UDim2.fromOffset(
+    12,
+    GuiService:GetGuiInset().Y + 42
+)
+Watermark.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+Watermark.BackgroundTransparency = 0.05
+Watermark.BorderSizePixel = 0
+Watermark.Parent = WatermarkGui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 5)
+corner.Parent = Watermark
+
+local WatermarkText = Instance.new("TextLabel")
+WatermarkText.Size = UDim2.new(1, -16, 1, 0)
+WatermarkText.Position = UDim2.fromOffset(8, 0)
+WatermarkText.BackgroundTransparency = 1
+WatermarkText.TextColor3 = Color3.new(1, 1, 1)
+WatermarkText.TextSize = 13
+WatermarkText.Font = Enum.Font.GothamBold
+WatermarkText.TextXAlignment = Enum.TextXAlignment.Left
+WatermarkText.TextTruncate = Enum.TextTruncate.AtEnd
+WatermarkText.RichText = true
+WatermarkText.Parent = Watermark
+
+local watermarkEnabled = true
+
+HUDTab:Toggle({
+    Title = "Watermark",
+    Flag = "Watermark",
+    Value = true,
+    Callback = function(value)
+        watermarkEnabled = value
+        Watermark.Visible = value
+    end
+})
+
+local fpsFrames = 0
+local fpsElapsed = 0
+
+RunService.RenderStepped:Connect(function(dt)
+    fpsFrames += 1
+    fpsElapsed += dt
+
+    if fpsElapsed >= 0.5 then
+        local fps = math.floor(fpsFrames / fpsElapsed + 0.5)
+        local ping = 0
+
+        pcall(function()
+            ping = math.floor(
+                LocalPlayer:GetNetworkPing() * 1000 + 0.5
+            )
+        end)
+
+        WatermarkText.Text =
+            "<b>Tase Hub</b>  |  <b>" ..
+            LocalPlayer.Name ..
+            "</b>  |  <font color='#55DD88'><b>FPS: " ..
+            fps ..
+            "</b></font>  |  <font color='#55BBFF'><b>Ping: " ..
+            ping .. " ms</b></font>"
+
+        fpsFrames = 0
+        fpsElapsed = 0
+    end
+end)
+
 -- NEW SKELETON ESP TOGGLE
 
 VisualTab:Toggle({
