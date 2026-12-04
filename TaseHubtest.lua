@@ -590,6 +590,9 @@ Title = "Movement"
 local VisualTab = Window:Tab({
 Title = "Visuals"
 })
+local HitboxesTab = Window:Tab({
+    Title = "Hitboxes"
+})
 
 CombatTab:Toggle({
 Title = "Aimbot",
@@ -662,89 +665,81 @@ ESP = v
 end
 })
 
--- TASE HUB | WATERMARK
 
-local GuiService = game:GetService("GuiService")
+-- HITBOX SETTINGS
 
-local HUDTab = Window:Tab({
-    Title = "HUD"
+local HitboxRemote = game:GetService("ReplicatedStorage"):WaitForChild("TaseHitboxRemote")
+
+local HitboxEnabled = false
+local HitboxSize = 15
+local HitboxTransparency = 0.7
+local HitboxColor = Color3.fromRGB(0, 255, 150)
+local HitboxTeamCheck = true
+
+local function UpdateHitboxes()
+    HitboxRemote:FireServer({
+        Enabled = HitboxEnabled,
+        Size = HitboxSize,
+        Transparency = HitboxTransparency,
+        Color = HitboxColor,
+        TeamCheck = HitboxTeamCheck
+    })
+end
+
+HitboxesTab:Toggle({
+    Title = "Enable Hitboxes",
+    Value = false,
+    Callback = function(v)
+        HitboxEnabled = v
+        UpdateHitboxes()
+    end
 })
 
-local WatermarkGui = Instance.new("ScreenGui")
-WatermarkGui.Name = "TaseHubWatermark"
-WatermarkGui.ResetOnSpawn = false
-WatermarkGui.IgnoreGuiInset = true
-WatermarkGui.DisplayOrder = 20
-WatermarkGui.Parent = LocalPlayer.PlayerGui
+HitboxesTab:Slider({
+    Title = "Hitbox Size",
+    Value = {
+        Min = 2,
+        Max = 30,
+        Default = 15
+    },
+    Step = 1,
+    Callback = function(v)
+        HitboxSize = v
+        UpdateHitboxes()
+    end
+})
 
-local Watermark = Instance.new("Frame")
-Watermark.Size = UDim2.fromOffset(420, 34)
-Watermark.Position = UDim2.fromOffset(
-    12,
-    GuiService:GetGuiInset().Y + 42
-)
-Watermark.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
-Watermark.BackgroundTransparency = 0.05
-Watermark.BorderSizePixel = 0
-Watermark.Parent = WatermarkGui
+HitboxesTab:Colorpicker({
+    Title = "Hitbox Color",
+    Default = Color3.fromRGB(0, 255, 150),
+    Callback = function(color)
+        HitboxColor = color
+        UpdateHitboxes()
+    end
+})
 
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 5)
-corner.Parent = Watermark
+HitboxesTab:Slider({
+    Title = "Hitbox Transparency",
+    Value = {
+        Min = 0,
+        Max = 1,
+        Default = 0.7
+    },
+    Step = 0.05,
+    Callback = function(v)
+        HitboxTransparency = v
+        UpdateHitboxes()
+    end
+})
 
-local WatermarkText = Instance.new("TextLabel")
-WatermarkText.Size = UDim2.new(1, -16, 1, 0)
-WatermarkText.Position = UDim2.fromOffset(8, 0)
-WatermarkText.BackgroundTransparency = 1
-WatermarkText.TextColor3 = Color3.new(1, 1, 1)
-WatermarkText.TextSize = 13
-WatermarkText.Font = Enum.Font.GothamBold
-WatermarkText.TextXAlignment = Enum.TextXAlignment.Left
-WatermarkText.TextTruncate = Enum.TextTruncate.AtEnd
-WatermarkText.RichText = true
-WatermarkText.Parent = Watermark
-
-local watermarkEnabled = true
-
-HUDTab:Toggle({
-    Title = "Watermark",
-    Flag = "Watermark",
+HitboxesTab:Toggle({
+    Title = "Team Check",
     Value = true,
-    Callback = function(value)
-        watermarkEnabled = value
-        Watermark.Visible = value
+    Callback = function(v)
+        HitboxTeamCheck = v
+        UpdateHitboxes()
     end
 })
-
-local fpsFrames = 0
-local fpsElapsed = 0
-
-RunService.RenderStepped:Connect(function(dt)
-    fpsFrames += 1
-    fpsElapsed += dt
-
-    if fpsElapsed >= 0.5 then
-        local fps = math.floor(fpsFrames / fpsElapsed + 0.5)
-        local ping = 0
-
-        pcall(function()
-            ping = math.floor(
-                LocalPlayer:GetNetworkPing() * 1000 + 0.5
-            )
-        end)
-
-        WatermarkText.Text =
-            "<b>Tase Hub</b>  |  <b>" ..
-            LocalPlayer.Name ..
-            "</b>  |  <font color='#55DD88'><b>FPS: " ..
-            fps ..
-            "</b></font>  |  <font color='#55BBFF'><b>Ping: " ..
-            ping .. " ms</b></font>"
-
-        fpsFrames = 0
-        fpsElapsed = 0
-    end
-end)
 
 -- NEW SKELETON ESP TOGGLE
 
