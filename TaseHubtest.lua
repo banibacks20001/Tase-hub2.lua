@@ -665,6 +665,64 @@ ESP = v
 end
 })
 
+-- GLOW ESP
+
+local GlowESPEnabled = false
+local GlowObjects = {}
+
+local function UpdateGlow(player)
+    if player == LocalPlayer then return end
+
+    local character = player.Character
+    if not character then return end
+
+    local highlight = GlowObjects[player]
+
+    if not highlight or highlight.Adornee ~= character then
+        if highlight then
+            highlight:Destroy()
+        end
+
+        highlight = Instance.new("Highlight")
+        highlight.Name = "TaseGlowESP"
+        highlight.Adornee = character
+        highlight.DepthMode = Enum.HighlightDepthMode.Occluded
+        highlight.FillTransparency = 0.9
+        highlight.OutlineTransparency = 0.05
+        highlight.Parent = character
+
+        GlowObjects[player] = highlight
+    end
+
+    highlight.Enabled = GlowESPEnabled
+    highlight.FillColor = GetTeamColor(player)
+    highlight.OutlineColor = GetTeamColor(player)
+end
+
+VisualTab:Toggle({
+    Title = "Glow ESP",
+    Flag = "GlowESP",
+    Value = false,
+    Callback = function(value)
+        GlowESPEnabled = value
+    end
+})
+
+RunService.Heartbeat:Connect(function()
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer then
+            UpdateGlow(player)
+        end
+    end
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+    if GlowObjects[player] then
+        GlowObjects[player]:Destroy()
+        GlowObjects[player] = nil
+    end
+end)
+
 -- NEW SKELETON ESP TOGGLE
 
 VisualTab:Toggle({
