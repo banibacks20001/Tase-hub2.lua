@@ -621,6 +621,82 @@ TeamCheck = v
 end
 })
 
+-- HITBOX SETTINGS
+
+local HitboxRemote = game:GetService("ReplicatedStorage"):WaitForChild("TaseHitboxRemote")
+
+local HitboxEnabled = false
+local HitboxSize = 15
+local HitboxTransparency = 0.7
+local HitboxColor = Color3.fromRGB(0, 255, 150)
+
+local function UpdateHitboxes()
+    HitboxRemote:FireServer({
+        Enabled = HitboxEnabled,
+        Size = HitboxSize,
+        Transparency = HitboxTransparency,
+        Color = HitboxColor,
+        TeamCheck = TeamCheck
+    })
+end
+
+-- ONE TEAM CHECK FOR AIMBOT AND HITBOXES
+
+CombatTab:Toggle({
+    Title = "Team Check",
+    Value = false,
+    Callback = function(v)
+        TeamCheck = v
+        UpdateHitboxes()
+    end
+})
+
+CombatTab:Toggle({
+    Title = "Enable Hitboxes",
+    Value = false,
+    Callback = function(v)
+        HitboxEnabled = v
+        UpdateHitboxes()
+    end
+})
+
+CombatTab:Slider({
+    Title = "Hitbox Size",
+    Value = {
+        Min = 2,
+        Max = 30,
+        Default = 15
+    },
+    Step = 1,
+    Callback = function(v)
+        HitboxSize = v
+        UpdateHitboxes()
+    end
+})
+
+CombatTab:Colorpicker({
+    Title = "Hitbox Color",
+    Default = Color3.fromRGB(0, 255, 150),
+    Callback = function(color)
+        HitboxColor = color
+        UpdateHitboxes()
+    end
+})
+
+CombatTab:Slider({
+    Title = "Hitbox Transparency",
+    Value = {
+        Min = 0,
+        Max = 1,
+        Default = 0.7
+    },
+    Step = 0.05,
+    Callback = function(v)
+        HitboxTransparency = v
+        UpdateHitboxes()
+    end
+})
+
 MoveTab:Slider({
 Title = "SpeedHack",
 Value = {Min = 16, Max = 120, Default = 16},
